@@ -4,8 +4,7 @@ from pathlib import Path
 import json
 from .geometry import digest
 from .study import check_names
-
-STAGES = ("regeneration", "dimensions", "fit")
+from .runner import STAGES
 
 
 def load(folder):
@@ -15,18 +14,34 @@ def load(folder):
     if digest(plan_path) != report["plan_sha256"] or not report["inputs_unchanged"]:
         raise ValueError("Plan digest mismatch or inputs changed during run")
     plan = json.loads(plan_path.read_bytes())
+    # v0.1 archives are millimetre studies without additional checks.
+    for dimension in plan["dimensions"].values():
+        dimension.setdefault("unit", "mm")
+    for probe in plan["probes"]:
+        probe.setdefault("frame", None)
+    for key in ("surfaces", "rotations"):
+        plan.setdefault(key, [])
     check_names(plan["cases"])
     rows = {}
+    mixed = plan["units"] == "per_dimension"
     for row in report["results"]:
         name = row["case"]
         if (
             name in rows
             or name not in plan["cases"]
-            or row["delta_mm"] != plan["cases"][name]
+            or row["delta" if mixed else "delta_mm"] != plan["cases"][name]
         ):
             raise ValueError(f"Unexpected, changed or repeated case {name}")
         if json.loads((folder / name / "result.json").read_bytes()) != row:
             raise ValueError(f"Case differs from register: {name}")
+        for stage, key in (("surfaces", "surfaces"), ("motion", "rotations")):
+            if not plan[key]:
+                row.setdefault(stage, "unassessed")
+            elif row["regeneration"] == "pass" and row.get(stage) not in (
+                "pass",
+                "fail",
+            ):
+                raise ValueError(f"Missing {stage} verdict for {name}")
         check_names(row["parts"])
         for key, part in row["parts"].items():
             if digest(folder / name / (key + ".step")) != part["sha256"]:
@@ -40,7 +55,15 @@ def load(folder):
 def compare(before, after):
     old, a = load(before)
     new, b = load(after)
-    for key in ("units", "dimensions", "probes", "interfaces", "cases"):
+    for key in (
+        "units",
+        "dimensions",
+        "probes",
+        "interfaces",
+        "cases",
+        "surfaces",
+        "rotations",
+    ):
         if old[key] != new[key]:
             raise ValueError(f"Unmatched study {key}")
     result = {}

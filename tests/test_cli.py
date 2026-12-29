@@ -46,6 +46,16 @@ class EntryPoints(unittest.TestCase):
                 "Describe the job", (folder / "BRIEF.md").read_text(encoding="utf-8")
             )
 
+    def test_offline_version_matches_package(self):
+        import tomllib
+
+        version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+            "project"
+        ]["version"]
+        output = self.cli("--version")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        self.assertEqual(output.stdout.strip(), f"CADBrief {version}")
+
     def test_offline_plan(self):
         command = (
             "solidworks",

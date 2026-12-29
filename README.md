@@ -1,32 +1,71 @@
 # CADBrief
 
-**An open-source workflow for AI agents to build CAD that matches human design intent.**
+**An open-source workflow for AI agents to edit mechanical CAD while preserving the designer’s intent.**
 
-> “Make the plate thinner to save material. Keep the washer where it is, and make sure the plate still supports it.”
+> Give this roller more travel. Keep the mounting holes where they are and preserve the rounded shoulders.
 
-A coding agent can make the requested edit, rebuild the model and produce a valid STEP file while leaving the washer suspended in midair. CADBrief helps the agent turn the request into geometry it can measure, find that mistake and test a repair.
+A square cover can fit, move freely and still lose the feature the designer cares about. CADBrief 0.2 makes that failure measurable. An agent can turn a request into an editable model, rebuild it across a range of settings and check the resulting STEP files against the drawing.
 
-![Three sections of a washer seat. A moving seat leaves a 0.20 mm gap or creates interference. Fixing the seat restores contact.](docs/washer-section.svg)
+![An underside groove extends from 32 to 51.5 degrees between fixed mounting holes. Both sections clear the roller, but only one retains the R5 and R1.25 blends.](docs/roller-guide.svg)
 
-[Start a design](#start-a-design) · [Try the example](#try-the-washer-example) · [Existing SOLIDWORKS assemblies](docs/solidworks.md) · [Python API](docs/studies.md) · [Contribute](CONTRIBUTING.md)
+[Try the guide](#try-the-roller-guide) · [Start a design](#start-a-design) · [Python API](docs/studies.md) · [Surface and motion checks](docs/redesign.md) · [Release notes](CHANGELOG.md)
 
-## How the human and agent work together
-
-| Human intent | What the agent does | Evidence to review |
+| Intent | Construction | Evidence after STEP exchange |
 |---|---|---|
-| “I need to try different thicknesses.” | Build an editable model with bounded parameters. | Source, nominal model and STEP variants |
-| “Keep the washer where it is.” | Measure the moving web and fixed washer against the same reference. | Expected and measured surface positions |
-| “The washer must stay supported.” | Check signed separation and whole-part interference separately. | Gap in mm and overlap in mm³ |
-| “Did the repair break anything else?” | Replay the same cases and requirements. | Repaired cases, regressions and untested behaviour |
+| Increase travel | Drive a round-ended channel with the requested angle and gap. | Measure the end wall in a rotating frame and check clearance over the sweep. |
+| Preserve the shoulders | Cut the underside of the original curved blank. | Compare 48 points and outward normals with the approved profile. |
+| Keep the mounting holes | Hold centres, bores and seats fixed. | Probe both recesses and their seat depths. |
+| Change the order | Reuse the builder with new inputs. | Replay the new nominal requirements against both exports. |
 
-Bring a coding agent that can read project files and run Python. CADBrief supplies instructions and local verification tools. It has no hosted model or API key requirement. The checks measure the requirements you specify. They cannot decide whether the brief captures everything the product needs.
+Bring a coding agent that can read project files and run Python. CADBrief runs locally without a hosted model or API key. The designer selects the requirements and decides whether the result belongs on the product.
 
-## Start a design
+## Try the roller guide
 
-Use Python 3.11 in a virtual environment. Run these commands from a clone of this repository.
+From a clone of the repository, use Python 3.11 in a virtual environment. These examples need no SOLIDWORKS installation.
 
 ```sh
 python -m pip install .
+cadbrief --version
+cadbrief run examples/guide/study.py runs/guide
+cadbrief run examples/guide/revision.py runs/longer
+cadbrief replay runs/guide runs/longer
+```
+
+[The first order](examples/guide/BRIEF.md) requests 32° of travel and 1.5 mm clearance. [The next order](examples/guide/revision.py) requests 51.5° and 1.7 mm. Both exercise nine combinations with the same builder. Open `runs/longer/nominal/cover.step` and `roller.step` together. The groove is on the underside.
+
+`replay` checks each nominal design against the later request. The first cover interferes at 51.5°. The new channel clears the roller while keeping the same approved samples. See the [handoff measurements and limits](examples/guide/HANDOFF.md).
+
+To see why a separate surface check matters, run the following command on its own. **Exit code 1 is expected.**
+
+```sh
+cadbrief run examples/guide/squared.py runs/square
+```
+
+```sh
+cadbrief compare runs/square runs/guide
+```
+
+| First-order cases | Square control | Rounded cover |
+|---|---:|---:|
+| Rebuild, dimensions and fit | 9/9 | 9/9 |
+| Motion clearance | 9/9 | 9/9 |
+| Protected shoulders | 0/9 | 9/9 |
+
+`compare` requires identical checks and cases. `replay` handles a changed order. Both leave hardware release on hold. Use a fresh directory for each run.
+
+## Edit a curved profile
+
+The [fairing](examples/fairing/study.py) turns a rise in millimetres into an asymmetric conic blend. Change the middle of the curve while holding its ends and tangent directions. [See the construction and its limits](docs/redesign.md#edit-a-blend).
+
+```sh
+cadbrief run examples/fairing/study.py runs/fairing
+```
+
+## Start a design
+
+After installation, create a project with a brief and agent instructions.
+
+```sh
 cadbrief init local/bracket --goal "Make this bracket lighter while keeping the motor pilot and both mounting faces fixed."
 ```
 
@@ -37,6 +76,8 @@ Open the new folder with your agent. Fill in [BRIEF.md](cadwork/templates/BRIEF.
 You can also start a brief from a checkout with just Python using `python -m cadwork init local/bracket`. Install the CAD dependencies before building solids.
 
 ## Try the washer example
+
+![Washer sections show a gap, interference and the repaired support.](docs/washer-section.svg)
 
 The [worked brief](examples/seat/BRIEF.md) asks for an adjustable plate and a fixed washer. The [first design](examples/seat/broken.py) moves the seat with the web. Run the first command separately. **Exit code 1 is expected** because six fit checks fail.
 
@@ -76,7 +117,7 @@ One proposed span change addresses two dimensions across three occurrences. Try 
 
 - A study executes Python. Run trusted code only. Keep your proprietary models, scans and run data private.
 - The study runner uses build123d and Open CASCADE. Checks cover specified poses, neighbours and sampled locations. Manufacturing, loads, tolerances and hardware release need separate evidence.
-- The example demonstrates a detectable failure. Measuring whether an agent improves requires [controlled trials](docs/evaluation.md).
+- The examples demonstrate specific detectable failures. Measuring whether an agent improves requires [controlled trials](docs/evaluation.md).
 - See the [engineering guide](docs/engineering.md), [review template](docs/round.md) and [contribution guide](CONTRIBUTING.md).
 
 Licensed under [Apache-2.0](LICENSE). SOLIDWORKS and its installation files are separate from this project.

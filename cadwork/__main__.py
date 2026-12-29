@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from importlib.resources import files
+from . import __version__
 from . import solidworks
 
 
@@ -30,6 +31,9 @@ def start_project(folder, goal=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--version", action="version", version=f"CADBrief {__version__}"
+    )
     actions = parser.add_subparsers(dest="action", required=True)
     create = actions.add_parser(
         "init", help="start a human brief and agent instructions"
@@ -52,6 +56,11 @@ def main():
     )
     comparison.add_argument("parent", type=Path)
     comparison.add_argument("candidate", type=Path)
+    replay = actions.add_parser(
+        "replay", help="measure both nominal STEP designs against the later order"
+    )
+    replay.add_argument("parent", type=Path)
+    replay.add_argument("candidate", type=Path)
     args = parser.parse_args()
     if args.action == "init":
         try:
@@ -61,6 +70,12 @@ def main():
         return 0
     if args.action == "solidworks":
         return solidworks.execute(sw, args)
+    if args.action == "replay":
+        from .replay import replay_nominal
+
+        result = replay_nominal(args.parent, args.candidate)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return int(not result["candidate_passed"])
     if args.action == "compare":
         from .compare import compare
 

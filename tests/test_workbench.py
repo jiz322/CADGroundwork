@@ -76,6 +76,28 @@ class WorkbenchTests(unittest.TestCase):
             self.assertEqual(row["fit"], "unassessed")
             self.assertEqual(row["release"], "hold")
 
+    def test_successors_can_use_the_same_helper_name(self):
+        for name, height, expected in [
+            ("first", "v['h']", True),
+            ("next", "42", False),
+        ]:
+            src = self.out / name
+            src.mkdir()
+            (src / "local_builder.py").write_text(
+                "from build123d import Solid\n"
+                f"def make(v): return {{'box': Solid.make_box(2, 2, {height})}}\n"
+            )
+            script = src / "study.py"
+            script.write_text(
+                "from cadwork import Dimension, Probe, Study\n"
+                "from local_builder import make\n"
+                "study = Study({'h': Dimension(2, .5)}, {'s':{'h':.2}}, (\n"
+                " Probe('top','box',(1,1,1),(1,1,3),1,{'h':1}),\n"
+                " Probe('foot','box',(1,1,-1),(1,1,1),1)), (), make, ('local_builder.py',))"
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run(script, src / "results"), expected)
+
     def test_multiple_crossings_and_solids(self):
         box = cube({"height": 2})["base"]
         with self.assertRaises(ValueError):

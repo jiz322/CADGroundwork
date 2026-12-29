@@ -1,10 +1,14 @@
-"""Define intent independently of builder code. Coordinates and edits are in mm."""
+"""Independent geometric requirements. Coordinates in mm, angular inputs in degrees."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import product
 import math
 import re
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
+
+if TYPE_CHECKING:
+    from .motion import RotationClearance
+    from .surfaces import ProtectedSurface
 
 Point = tuple[float, float, float]
 
@@ -13,6 +17,41 @@ Point = tuple[float, float, float]
 class Dimension:
     nominal: float
     max_delta: float
+    unit: str = "mm"
+
+
+@dataclass(frozen=True)
+class RotationFrame:
+    """Place a measurement segment at the absolute angle of a named control."""
+
+    angle: str
+    center: Point = (0, 0, 0)
+    axis: Point = (0, 0, 1)
+
+    def validate(self, dimensions):
+        if self.angle not in dimensions or dimensions[self.angle].unit != "deg":
+            raise ValueError(f"Expected a degree control for {self.angle}")
+        if any(
+            len(p) != 3 or not all(map(finite, p)) for p in (self.center, self.axis)
+        ):
+            raise ValueError("Invalid rotation frame")
+        if not 0 < math.hypot(*self.axis) < math.inf:
+            raise ValueError("Expected a finite nonzero axis")
+
+    def rotate(self, point, values):
+        # Rodrigues' formula in the installed coordinate system.
+        offset = tuple(p - c for p, c in zip(point, self.center))
+        direction = tuple(a / math.hypot(*self.axis) for a in self.axis)
+        dot = sum(a * p for a, p in zip(direction, offset))
+        x, y, z = direction
+        u, v, w = offset
+        cross = (y * w - z * v, z * u - x * w, x * v - y * u)
+        theta = math.radians(values[self.angle])
+        co, si = math.cos(theta), math.sin(theta)
+        return tuple(
+            c + p * co + k * si + a * dot * (1 - co)
+            for c, p, k, a in zip(self.center, offset, cross, direction)
+        )
 
 
 @dataclass(frozen=True)
@@ -24,6 +63,17 @@ class Probe:
     distance: float
     motion: dict[str, float] = field(default_factory=dict)
     tolerance: float = 0.00002
+    frame: RotationFrame | None = None
+
+    def placed(self, values):
+        if self.frame is None:
+            return self
+        return replace(
+            self,
+            start=self.frame.rotate(self.start, values),
+            end=self.frame.rotate(self.end, values),
+            frame=None,
+        )
 
     def expected(self, delta):
         return self.distance + sum(
@@ -87,12 +137,16 @@ class Study:
     interfaces: tuple[Interface, ...]
     build: Callable
     inputs: tuple[str, ...] = ()
+    surfaces: tuple["ProtectedSurface", ...] = ()
+    rotations: tuple["RotationClearance", ...] = ()
 
     @property
     def parts(self):
-        return {g.part for g in self.probes} | {
-            p for fit in self.interfaces for p in (fit.first, fit.second)
-        }
+        return (
+            {g.part for g in (*self.probes, *self.surfaces)}
+            | {p for fit in self.interfaces for p in (fit.first, fit.second)}
+            | {p for r in self.rotations for p in (r.moving, r.fixed)}
+        )
 
     def validate(self):
         if not self.cases or not self.dimensions or not callable(self.build):
@@ -100,9 +154,17 @@ class Study:
         check_names(self.dimensions)
         check_names(["nominal", *self.cases])
         check_names(self.parts)
-        check_names(g.name for g in (*self.probes, *self.interfaces))
+        check_names(
+            g.name
+            for g in (*self.probes, *self.interfaces, *self.surfaces, *self.rotations)
+        )
         for k, d in self.dimensions.items():
-            if not finite(d.nominal) or not finite(d.max_delta) or d.max_delta <= 0:
+            if (
+                not finite(d.nominal)
+                or not finite(d.max_delta)
+                or d.max_delta <= 0
+                or d.unit not in ("mm", "deg")
+            ):
                 raise ValueError(f"Invalid limits for {k}")
         tested = set()
         for case, changes in self.cases.items():
@@ -113,9 +175,17 @@ class Study:
                     k not in self.dimensions
                     or not finite(dx)
                     or not 0 < abs(dx) <= self.dimensions[k].max_delta
+                    or not finite(self.dimensions[k].nominal + dx)
                 ):
                     raise ValueError(f"Unknown, zero or excessive shift in {case}: {k}")
                 tested.add(k)
+        for surface in self.surfaces:
+            surface.validate()
+        for rotation in self.rotations:
+            rotation.validate()
+            d = self.dimensions.get(rotation.travel)
+            if d is None or d.unit != "deg":
+                raise ValueError(f"Expected a degree control for {rotation.name}")
         covered = set()
         for g in (*self.probes, *self.interfaces):
             if any(len(p) != 3 or not all(map(finite, p)) for p in (g.start, g.end)):
@@ -124,6 +194,9 @@ class Study:
             if not finite(g.tolerance) or not 0 < g.tolerance < length / 2:
                 raise ValueError(f"Bad tolerance or segment length for {g.name}")
             if isinstance(g, Probe):
+                if g.frame is not None:
+                    g.frame.validate(self.dimensions)
+                    covered.add(g.frame.angle)
                 for k, v in g.motion.items():
                     if k not in self.dimensions or not finite(v) or not v:
                         raise ValueError(f"Invalid motion for {g.name}")
@@ -148,7 +221,7 @@ class Study:
         if (
             covered != self.dimensions.keys()
             or covered != tested
-            or not any(not g.motion for g in self.probes)
+            or not any(not g.motion and g.frame is None for g in self.probes)
         ):
             raise ValueError(
                 "Exercise and measure every dimension and include a fixed datum"

@@ -15,6 +15,8 @@
 |---|---|---|---|---|
 | Native build and STEP readback | | | | |
 | Intended response and fixed controls | | | | |
+| Protected surface positions, normals and visible blends | | | | |
+| Motion interval, lowest measured gap and lower bound | | | | |
 | Neighbour fit, seats, clearance and service | | | | |
 | Loads, travel, wear, variation, cost | | | | |
 | Release decision and missing evidence | | | | |

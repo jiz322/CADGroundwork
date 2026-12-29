@@ -18,6 +18,8 @@
 
 ## What must stay true
 
+Name the approved model, protected profiles, allowed transition regions, fixed neighbours and any required motion interval. Describe what a reviewer should inspect on the finished shape.
+
 | Requirement | Measurable limit | How to check it |
 |---|---|---|
 | | | |

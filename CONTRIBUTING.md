@@ -21,4 +21,6 @@ Use a fresh archive filename for a repeat run. The tests include the intentional
 - Use synthetic fixtures. Keep real files, assembly scans, private paths, credentials and run directories out of the repository. Review your staged diff before pushing. Add intended source files to the explicit list in `package_preview.py`.
 - Only contribute material you have permission to share under Apache-2.0. Identify third-party material and its terms. Never upload proprietary CAD, vendor libraries or credentials to an issue.
 
+For changes to geometry or inspection run the [roller guide](examples/guide/BRIEF.md) and its [second order](examples/guide/HANDOFF.md). Keep `shoulders.json` independent of candidate edits. A changed baseline requires a separate drawing review. Include the counterexample alongside a new check.
+
 Python studies execute local code with the current user's permissions. Review unfamiliar studies and their imports before running them. Treat archived reports and STEP models as untrusted inputs.

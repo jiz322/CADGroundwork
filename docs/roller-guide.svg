@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="548" viewBox="0 0 1280 548"
+     role="img" aria-labelledby="title description">
+  <title id="title">Roller travel and protected cover profiles</title>
+  <desc id="description">In plan, a roller follows a 32 mm radius arc from zero to 32 degrees, then to 51.5 degrees in the revised design. Both mounting holes stay fixed. The sections compare the square control with the R5 upper shoulder and R1.25 lower roll of the approved cover.</desc>
+  <defs>
+    <style>
+      text {font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; fill: #445b70}
+      .heading {font-size: 29px; font-weight: 650; fill: #102f48}
+      .label {font-size: 23px; font-weight: 650; fill: #14364e}
+      .small {font-size: 17px}
+      .blue {fill: #235ba7}
+      .teal {fill: #007665}
+      .orange {fill: #a94d10}
+      .red {fill: #ae3d31}
+      .body {fill: #dfebf3; stroke: #27465e; stroke-width: 2.5}
+      .fine {fill: none; stroke: #637e93; stroke-width: 1.5}
+      .line {fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round}
+      .steel {fill: #ffd6a7; stroke: #a94d10; stroke-width: 2.5}
+      .axis {fill: none; stroke: #6e8494; stroke-width: 1.5; stroke-dasharray: 10 5 2 5}
+    </style>
+    <g id="mount">
+      <circle r="24.65" fill="#f0f6fa" stroke="#768c9b" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <circle r="13.05" fill="white" stroke="#27465e" stroke-width="2"/>
+      <path class="axis" d="M-30 0H30 M0 -30V30"/>
+    </g>
+    <g id="roller">
+      <rect class="steel" x="-44" y="77" width="88" height="77"/>
+      <path class="axis" d="M0 58V170"/>
+    </g>
+  </defs>
+  <rect width="1280" height="548" rx="18" fill="#f8fbfd"/>
+  <path d="M578 32V516" stroke="#d0dfe8" stroke-width="2"/>
+
+  <!-- Plan from +Z. Drawing scale 5.8 px/mm. The pivot is at (114,361). -->
+  <text x="32" y="49" class="heading">Extend the channel</text>
+  <text x="32" y="82">Plan from +Z through the cover · 32 mm radius</text>
+  <path class="body" d="M350.617 456.600 A255.2 255.2 0 0 0 158.315 109.677
+      A69.6 69.6 0 0 0 134.143 246.762 A116 116 0 0 1 221.553 404.454
+      A69.6 69.6 0 0 0 350.617 456.600Z"/>
+  <use href="#mount" x="146.229" y="178.22"/>
+  <use href="#mount" x="286.085" y="430.527"/>
+  <path d="M332.66 361 A218.66 218.66 0 0 0 250.119 189.875
+      A33.06 33.06 0 0 0 208.958 241.621 A152.54 152.54 0 0 1 266.54 361
+      A33.06 33.06 0 0 0 332.66 361Z" fill="#9de2d1" stroke="#007665" stroke-width="2.5"/>
+  <path d="M331.5 361 A217.5 217.5 0 0 0 298.45 245.743
+      A31.9 31.9 0 0 0 244.345 279.551 A153.7 153.7 0 0 1 267.7 361
+      A31.9 31.9 0 0 0 331.5 361Z" fill="#b9d7fe" stroke="#235ba7" stroke-width="2.5"/>
+  <path d="M299.6 361 A185.6 185.6 0 0 0 229.539 215.748" class="axis"/>
+  <path d="M114 361L229.539 215.748 M114 361L271.398 262.647 M114 361H299.6"
+        stroke="#718798" stroke-dasharray="5 5" stroke-width="1.5" fill="none"/>
+  <circle class="steel" cx="299.6" cy="361" r="23.2"/>
+  <circle cx="299.6" cy="361" r="4" fill="#a94d10"/>
+  <circle cx="229.539" cy="215.748" r="5" fill="#007665"/>
+  <circle cx="271.398" cy="262.647" r="5" fill="#235ba7"/>
+  <path d="M114 282V361H196" class="fine"/>
+  <path d="M109 292L114 280L119 292Z M185 356L197 361L185 366Z" fill="#637e93"/>
+  <circle cx="114" cy="361" r="4" fill="#496882"/>
+  <text x="74" y="294" class="small">+Y</text>
+  <text x="179" y="384" class="small">+X</text>
+  <text x="89" y="397" class="small">Pivot</text>
+
+  <path d="M229.54 215.75L288 151H386" class="line" stroke="#007665"/>
+  <text x="399" y="157" class="label teal">51.5°</text>
+  <text x="399" y="184">1.7 mm gap</text>
+  <path d="M271.4 262.65L314 235H386" class="line" stroke="#235ba7"/>
+  <text x="399" y="241" class="label blue">32°</text>
+  <text x="399" y="268">1.5 mm gap</text>
+  <path d="M299.6 361L346 333H386" class="line" stroke="#a94d10"/>
+  <text x="399" y="339" class="label orange">0° start</text>
+  <text x="399" y="366">Ø8 mm roller</text>
+  <path d="M298 436L341 456H386" class="fine"/>
+  <text x="399" y="462" class="label">Fixed holes</text>
+  <text x="399" y="489">2 × Ø4.5 mm</text>
+
+  <!-- Radial sections through the initial roller centre. Scale 11 px/mm. -->
+  <text x="612" y="49" class="heading">Keep the original shoulders</text>
+  <text x="612" y="82">Both sections at 0° give the roller a 1.5 mm gap.</text>
+  <g transform="translate(768 213)">
+    <path d="M-132 0H132V132H60.5V60.5H-60.5V132H-132Z" class="body"/>
+    <path d="M-132 55A55 55 0 0 1 -77 0 M77 0A55 55 0 0 1 132 55"
+          stroke="#a54940" stroke-dasharray="6 5" class="line"/>
+    <path d="M-132 30V0H-102 M102 0H132V30 M-132 118V132H-118 M118 132H132V118"
+          stroke="#bd5146" stroke-width="5" fill="none"/>
+    <use href="#roller"/>
+    <path d="M-110 11L-73 -45H-33" stroke="#ae3d31" class="line"/>
+    <circle cx="-110" cy="11" r="4" fill="#ae3d31"/>
+    <text x="-22" y="-38" class="red">Lost radius</text>
+    <text x="0" y="249" class="label" text-anchor="middle">Square control</text>
+    <text x="0" y="279" text-anchor="middle">Rim profile changed</text>
+  </g>
+  <g transform="translate(1094 213)">
+    <path d="M-77 0H77A55 55 0 0 1 132 55V118.25
+          A13.75 13.75 0 0 1 118.25 132H60.5V60.5H-60.5V132H-118.25
+          A13.75 13.75 0 0 1 -132 118.25V55A55 55 0 0 1 -77 0Z" class="body"/>
+    <path d="M-132 55A55 55 0 0 1 -77 0 M77 0A55 55 0 0 1 132 55
+          M-132 118.25A13.75 13.75 0 0 0 -118.25 132 M118.25 132A13.75 13.75 0 0 0 132 118.25"
+          stroke="#007665" stroke-width="5" fill="none"/>
+    <use href="#roller"/>
+    <path d="M-115.89 16.11L-76 -45H-35 M127.97 127.97L92 178H55"
+          stroke="#007665" class="line"/>
+    <circle cx="-115.89" cy="16.11" r="4.5" fill="#007665"/>
+    <circle cx="127.97" cy="127.97" r="4.5" fill="#007665"/>
+    <text x="-22" y="-38" class="label teal">R5</text>
+    <text x="46" y="185" class="label teal" text-anchor="end">R1.25</text>
+    <text x="0" y="249" class="label" text-anchor="middle">Rounded cover</text>
+    <text x="0" y="279" text-anchor="middle">Both blends retained</text>
+  </g>
+</svg>

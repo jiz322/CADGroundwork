@@ -17,6 +17,11 @@ from OCP.TopAbs import TopAbs_IN, TopAbs_OUT
 from OCP.gp import gp_Pnt
 
 from .geometry import crossing, digest, overlap, reopen, validate, volume, max_tolerance
+from .motion import check_rotation
+from .surfaces import check_surface
+
+
+STAGES = ("regeneration", "dimensions", "fit", "surfaces", "motion")
 
 
 def write(path, data):
@@ -25,10 +30,13 @@ def write(path, data):
         file.write("\n")
 
 
-def check_probe(probe, bodies, delta):
+def check_probe(probe, bodies, delta, values):
     expected = probe.expected(delta)
-    measured = crossing(bodies[probe.part], probe)
+    segment = probe.placed(values)
+    measured = crossing(bodies[probe.part], segment)
     return dict(
+        start_mm=segment.start,
+        end_mm=segment.end,
         expected_mm=expected,
         actual_mm=measured,
         error_mm=measured - expected,
@@ -79,14 +87,22 @@ def trial(study, name, delta, out):
     values = {k: d.nominal + delta.get(k, 0) for k, d in study.dimensions.items()}
     row = dict(
         case=name,
-        delta_mm=delta,
-        values_mm=values,
         regeneration="fail",
         dimensions="unassessed",
         fit="unassessed",
+        surfaces="unassessed",
+        motion="unassessed",
         release="hold",
         parts={},
     )
+    if any(d.unit != "mm" for d in study.dimensions.values()):
+        row.update(
+            delta=delta,
+            values=values,
+            units={k: d.unit for k, d in study.dimensions.items()},
+        )
+    else:
+        row.update(delta_mm=delta, values_mm=values)
     stage = "build"
     try:
         models = study.build(MappingProxyType(values))
@@ -117,11 +133,24 @@ def trial(study, name, delta, out):
         row.update(stage=stage, error=f"{type(exc).__name__}: {exc}")
         (out / "failure.txt").write_text(traceback.format_exc(), encoding="utf8")
         return row
+    row.update(measure(study, bodies, delta, values))
+    return row
+
+
+def measure(study, bodies, delta, values):
+    """Run the same checks on a new build or on the previous STEP geometry."""
+    row = {}
     row["dimensions"], row["measurements"] = evaluate(
-        study.probes, lambda g: check_probe(g, bodies, delta)
+        study.probes, lambda g: check_probe(g, bodies, delta, values)
     )
     row["fit"], row["interfaces"] = evaluate(
         study.interfaces, lambda g: check_fit(g, bodies)
+    )
+    row["surfaces"], row["surface_checks"] = evaluate(
+        study.surfaces, lambda s: check_surface(s, bodies)
+    )
+    row["motion"], row["rotation_checks"] = evaluate(
+        study.rotations, lambda r: check_rotation(r, bodies, values)
     )
     return row
 
@@ -133,12 +162,19 @@ def run(file, out):
     if out.exists():
         raise FileExistsError(f"Choose a fresh output folder: {out}")
     original = sys.path.copy()
+    loaded = set(sys.modules)
     try:
         sys.path.insert(0, str(file.parent))
         study = runpy.run_path(str(file))["study"]
         return execute(study, file, out)
     finally:
         sys.path[:] = original
+        # A later study in a different directory may also import "model".
+        # Avoid measuring stale code while fingerprinting the new source.
+        for name in set(sys.modules) - loaded:
+            source = getattr(sys.modules.get(name), "__file__", None)
+            if source and Path(source).resolve().is_relative_to(file.parent):
+                sys.modules.pop(name, None)
 
 
 def execute(study, file, out):
@@ -156,10 +192,16 @@ def execute(study, file, out):
         ocp=OCP.__version__,
         files=fingerprints(),
         engine=engine(),
-        units="mm",
+        units=(
+            "mm"
+            if all(d.unit == "mm" for d in study.dimensions.values())
+            else "per_dimension"
+        ),
         dimensions={k: asdict(d) for k, d in study.dimensions.items()},
         probes=list(map(asdict, study.probes)),
         interfaces=list(map(asdict, study.interfaces)),
+        surfaces=list(map(asdict, study.surfaces)),
+        rotations=list(map(asdict, study.rotations)),
         cases={"nominal": {}, **study.cases},
     )
     out.mkdir(parents=True)
@@ -173,21 +215,27 @@ def execute(study, file, out):
         write(out / name / "result.json", row)
         print(
             name,
-            *(
-                f"{k}={row[k]}"
-                for k in ("regeneration", "dimensions", "fit", "release")
-            ),
+            *(f"{k}={row[k]}" for k in (*STAGES, "release")),
             flush=True,
         )
         if "error" in row:
             print(" ", row["stage"], row["error"])
-        for k in ("measurements", "interfaces"):
+        for k in ("measurements", "interfaces", "surface_checks", "rotation_checks"):
             for item, data in row.get(k, {}).items():
                 if not data["passed"]:
-                    print(" ", item, data)
+                    print(
+                        " ",
+                        item,
+                        {
+                            field: value
+                            for field, value in data.items()
+                            if field != "samples"
+                        },
+                    )
     stable = evidence["files"] == fingerprints() and evidence["engine"] == engine()
     passed = stable and all(
-        r["regeneration"] == r["dimensions"] == "pass" and r["fit"] != "fail"
+        r["regeneration"] == r["dimensions"] == "pass"
+        and all(r[stage] != "fail" for stage in STAGES)
         for r in results
     )
     write(
