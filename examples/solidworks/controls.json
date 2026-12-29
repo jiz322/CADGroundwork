@@ -1,0 +1,29 @@
+{
+  "scan_sha256": "a38dfd57581d5c89a06697ac28144268dafc5218b3c0863877fac2eb967f6d75",
+  "parameters": {
+    "span": {
+      "min_mm": 75,
+      "nominal_mm": 80,
+      "max_mm": 85,
+      "targets": [
+        {
+          "file": "rail.sldprt",
+          "configuration": "Default",
+          "dimension": "D1@Outline",
+          "occurrences": [
+            "rail-1",
+            "rail-2"
+          ]
+        },
+        {
+          "file": "panel.sldprt",
+          "configuration": "Default",
+          "dimension": "D1@Outline",
+          "occurrences": [
+            "panel-1"
+          ]
+        }
+      ]
+    }
+  }
+}

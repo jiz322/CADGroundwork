@@ -1,0 +1,130 @@
+{
+  "format": "cadwork.sw.1",
+  "assembly": "frame.sldasm",
+  "configuration": "Default",
+  "revision": "synthetic",
+  "unresolved": [],
+  "documents": [
+    {
+      "file": "frame.sldasm",
+      "configuration": "Default",
+      "kind": "assembly",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "dirty": false,
+      "blockers": [],
+      "equation_count": 0,
+      "dimensions": [],
+      "mates": [],
+      "occurrences": []
+    },
+    {
+      "file": "rail.sldprt",
+      "configuration": "Default",
+      "kind": "part",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "dirty": false,
+      "blockers": [],
+      "equation_count": 0,
+      "dimensions": [
+        {
+          "name": "D1@Outline",
+          "full_name": "D1@Outline@rail.Part",
+          "unit": "mm",
+          "value": 80.0,
+          "driven_state": 2,
+          "feature_type": "ProfileFeature",
+          "blockers": []
+        }
+      ],
+      "mates": [],
+      "occurrences": [
+        {
+          "name": "rail-1",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "rail-2",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0.04,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "file": "panel.sldprt",
+      "configuration": "Default",
+      "kind": "part",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "dirty": false,
+      "blockers": [],
+      "equation_count": 0,
+      "dimensions": [
+        {
+          "name": "D1@Outline",
+          "full_name": "D1@Outline@panel.Part",
+          "unit": "mm",
+          "value": 80.0,
+          "driven_state": 2,
+          "feature_type": "ProfileFeature",
+          "blockers": []
+        }
+      ],
+      "mates": [],
+      "occurrences": [
+        {
+          "name": "panel-1",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0.005,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 348" role="img" aria-labelledby="title desc">
+  <title id="title">Three sections of the washer and its seat</title>
+  <desc id="desc">With a seat that follows web thickness, a 3.8 mm web leaves a 0.2 mm gap. A 4.2 mm web causes 0.2 mm interference. Holding the seat height at 5 mm keeps the washer in contact.</desc>
+  <defs>
+    <pattern id="cut" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(37)">
+      <rect width="11" height="11" fill="#dce9f3"/>
+      <path d="M0 0V11" stroke="#bbd2e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="cross" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-37)">
+      <rect width="6" height="6" fill="#fee2dc"/>
+      <path d="M0 0V6" stroke="#bd3724" stroke-width="5"/>
+    </pattern>
+    <g id="washer">
+      <rect x="62" y="92" width="100" height="50" fill="#27465e"/>
+      <text x="112" y="123" text-anchor="middle" font-size="16" fill="#fff">Washer</text>
+      <path d="M12 142H296" fill="none" stroke="#46708d" stroke-dasharray="5 4" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <rect width="1000" height="348" rx="14" fill="#f6f9fb"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#132f45">
+    <path d="M333 26V322M667 26V322" stroke="#cad9e4"/>
+    <g transform="translate(15 0)">
+      <text x="22" y="41" font-weight="bold" font-size="22">Loss of support</text>
+      <text x="22" y="68" font-size="17" fill="#4a6577">Moving seat · 3.8 mm web</text>
+      <path d="M37 239V152H262V202H295V239" fill="url(#cut)" stroke="#416884" stroke-width="2"/>
+      <use href="#washer"/>
+      <path d="M62 147H162" stroke="#e3a019" stroke-width="8"/>
+      <path d="M165 147L195 117H211" fill="none" stroke="#9a6200" stroke-width="1.6"/>
+      <text x="217" y="121" fill="#875400" font-size="16">Gap</text>
+      <text x="22" y="284" font-size="20" font-weight="bold" fill="#875400">+0.20 mm gap</text>
+      <text x="22" y="313" font-size="17" fill="#4a6577">0 mm³ overlap</text>
+    </g>
+    <g transform="translate(348 0)">
+      <text x="22" y="41" font-weight="bold" font-size="22">Interference</text>
+      <text x="22" y="68" font-size="17" fill="#4a6577">Moving seat · 4.2 mm web</text>
+      <path d="M37 239V132H262V182H295V239" fill="url(#cut)" stroke="#416884" stroke-width="2"/>
+      <use href="#washer"/>
+      <rect x="62" y="132" width="100" height="10" fill="url(#cross)"/>
+      <path d="M165 137L192 110H202" fill="none" stroke="#ad3626" stroke-width="1.6"/>
+      <text x="208" y="114" fill="#ad3626" font-size="16">Overlap</text>
+      <text x="22" y="284" font-size="20" font-weight="bold" fill="#ad3626">−0.20 mm gap</text>
+      <text x="22" y="313" font-size="17" fill="#4a6577">10.05 mm³ overlap</text>
+    </g>
+    <g transform="translate(682 0)">
+      <text x="22" y="41" font-weight="bold" font-size="22">Contact restored</text>
+      <text x="22" y="68" font-size="17" fill="#4a6577">Fixed seat · 4.2 mm web</text>
+      <path d="M37 239V142H262V182H295V239" fill="url(#cut)" stroke="#416884" stroke-width="2"/>
+      <use href="#washer"/>
+      <path d="M62 142H162" stroke="#007856" stroke-width="3"/>
+      <path d="M165 142L193 114H203" fill="none" stroke="#007856" stroke-width="1.6"/>
+      <text x="209" y="118" fill="#006548" font-size="16">Contact</text>
+      <text x="22" y="284" font-size="20" font-weight="bold" fill="#006548">0.00 mm gap</text>
+      <text x="22" y="313" font-size="17" fill="#4a6577">0 mm³ overlap</text>
+    </g>
+  </g>
+</svg>

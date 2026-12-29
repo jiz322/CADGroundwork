@@ -1,0 +1,39 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python 3.11 on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Exercise the offline planner before installing CAD
+        run: python -B -S -m cadwork.solidworks plan examples/solidworks/scan.json examples/solidworks/controls.json span=82
+      - name: Install
+        run: python -m pip install ".[solidworks]"
+      - name: Create a project from the installed wheel
+        working-directory: ${{ runner.temp }}
+        run: cadbrief init sample --goal "Keep the mounting face fixed."
+      - name: Check the Windows adapter imports
+        if: runner.os == 'Windows'
+        run: python -c "import cadwork.sw_native"
+      - name: Exercise geometry, STEP exchange and parameter planning
+        run: python -B -m unittest discover -s tests -v
+      - name: Check the source archive
+        run: python -B package_preview.py dist/source.zip

@@ -1,0 +1,27 @@
+# Private applications, generated geometry and local evidence
+/local/
+/START_HERE.md
+/runs/
+/dist/
+/build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.step
+*.stp
+*.brep
+*.stl
+*.3mf
+*.zip
+*.log
+.env
+.env.*
+*.pfx
+*.key
+*.pem
+.DS_Store
+*.[sS][lL][dD][aA][sS][mM]
+*.[sS][lL][dD][pP][rR][tT]
+*.[sS][lL][dD][dD][rR][wW]
