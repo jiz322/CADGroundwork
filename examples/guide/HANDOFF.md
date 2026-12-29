@@ -24,9 +24,11 @@ them separately. Each case includes `result.json`, `cover.step` and `roller.step
 | First | 22, 32, 42 | 1.25, 1.50, 1.75 | 9/9 | 1.25 mm | 1.01246 mm |
 | Second | 45, 51.5, 58 | 1.50, 1.70, 1.90 | 9/9 | 1.50 mm | 1.10488 mm |
 
-Both orders passed native and STEP checks, all 24 probes, at-rest fit
-and all 48 shoulder witnesses per case. The second
-order's lowest bound occurred at 45° and 1.5 mm. It includes an allowance
+Each of the 18 cases passed native and STEP checks, at-rest fit and all
+48 shoulder checks. All 29 dimensional probes passed in every case.
+They cover the two mounting holes and seats (18), roller (3), cover
+height and base (2), and channel (6). The second order's lowest bound
+occurred at 45° and 1.5 mm. It includes an allowance
 for motion between samples and numerical error.
 
 As a separate check, rotate each nominal STEP roller by 51.5° about world Z
