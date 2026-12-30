@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from .motion import RotationClearance
+    from .sections import Section, SectionTrace
     from .surfaces import ProtectedSurface
 
 Point = tuple[float, float, float]
@@ -139,11 +140,14 @@ class Study:
     inputs: tuple[str, ...] = ()
     surfaces: tuple["ProtectedSurface", ...] = ()
     rotations: tuple["RotationClearance", ...] = ()
+    sections: tuple["Section", ...] = ()
+    traces: tuple["SectionTrace", ...] = ()
 
     @property
     def parts(self):
         return (
-            {g.part for g in (*self.probes, *self.surfaces)}
+            {g.part for g in (*self.probes, *self.surfaces, *self.traces)}
+            | {ray.part for s in self.sections for ray in s.rays}
             | {p for fit in self.interfaces for p in (fit.first, fit.second)}
             | {p for r in self.rotations for p in (r.moving, r.fixed)}
         )
@@ -156,7 +160,14 @@ class Study:
         check_names(self.parts)
         check_names(
             g.name
-            for g in (*self.probes, *self.interfaces, *self.surfaces, *self.rotations)
+            for g in (
+                *self.probes,
+                *self.interfaces,
+                *self.surfaces,
+                *self.rotations,
+                *self.sections,
+                *self.traces,
+            )
         )
         for k, d in self.dimensions.items():
             if (
@@ -181,6 +192,10 @@ class Study:
                 tested.add(k)
         for surface in self.surfaces:
             surface.validate()
+        for check in (*self.sections, *self.traces):
+            check.validate()
+            if check.frame is not None:
+                check.frame.validate(self.dimensions)
         for rotation in self.rotations:
             rotation.validate()
             d = self.dimensions.get(rotation.travel)

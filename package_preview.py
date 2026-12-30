@@ -18,6 +18,7 @@ FILES = (
     "package_preview.py",
     "docs/engineering.md",
     "docs/studies.md",
+    "docs/sections.md",
     "docs/solidworks.md",
     "docs/evaluation.md",
     "docs/round.md",
@@ -38,6 +39,9 @@ FILES = (
     "examples/guide/shoulders.json",
     "examples/guide/squared.py",
     "examples/guide/study.py",
+    "examples/sections/broken.py",
+    "examples/sections/fixture.py",
+    "examples/sections/study.py",
     "examples/solidworks/scan.json",
     "examples/solidworks/controls.json",
     "cadwork/__init__.py",
@@ -56,6 +60,7 @@ FILES = (
     "cadwork/construction.py",
     "cadwork/motion.py",
     "cadwork/replay.py",
+    "cadwork/sections.py",
     "cadwork/surfaces.py",
     "cadwork/solidworks.py",
     "cadwork/sw_native.py",
@@ -65,6 +70,7 @@ FILES = (
     "tests/test_construction.py",
     "tests/test_guide.py",
     "tests/test_motion.py",
+    "tests/test_sections.py",
     "tests/test_surfaces.py",
 )
 

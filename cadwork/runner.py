@@ -18,10 +18,27 @@ from OCP.gp import gp_Pnt
 
 from .geometry import crossing, digest, overlap, reopen, validate, volume, max_tolerance
 from .motion import check_rotation
+from .sections import check_section, check_trace
 from .surfaces import check_surface
 
 
-STAGES = ("regeneration", "dimensions", "fit", "surfaces", "motion")
+STAGES = (
+    "regeneration",
+    "dimensions",
+    "fit",
+    "surfaces",
+    "motion",
+    "sections",
+    "traces",
+)
+DETAILS = (
+    "measurements",
+    "interfaces",
+    "surface_checks",
+    "rotation_checks",
+    "section_checks",
+    "trace_checks",
+)
 
 
 def write(path, data):
@@ -92,6 +109,8 @@ def trial(study, name, delta, out):
         fit="unassessed",
         surfaces="unassessed",
         motion="unassessed",
+        sections="unassessed",
+        traces="unassessed",
         release="hold",
         parts={},
     )
@@ -152,6 +171,12 @@ def measure(study, bodies, delta, values):
     row["motion"], row["rotation_checks"] = evaluate(
         study.rotations, lambda r: check_rotation(r, bodies, values)
     )
+    row["sections"], row["section_checks"] = evaluate(
+        study.sections, lambda s: check_section(s, bodies, values)
+    )
+    row["traces"], row["trace_checks"] = evaluate(
+        study.traces, lambda t: check_trace(t, bodies, values)
+    )
     return row
 
 
@@ -202,6 +227,8 @@ def execute(study, file, out):
         interfaces=list(map(asdict, study.interfaces)),
         surfaces=list(map(asdict, study.surfaces)),
         rotations=list(map(asdict, study.rotations)),
+        sections=list(map(asdict, study.sections)),
+        traces=list(map(asdict, study.traces)),
         cases={"nominal": {}, **study.cases},
     )
     out.mkdir(parents=True)
@@ -220,7 +247,7 @@ def execute(study, file, out):
         )
         if "error" in row:
             print(" ", row["stage"], row["error"])
-        for k in ("measurements", "interfaces", "surface_checks", "rotation_checks"):
+        for k in DETAILS:
             for item, data in row.get(k, {}).items():
                 if not data["passed"]:
                     print(

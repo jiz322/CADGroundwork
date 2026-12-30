@@ -14,6 +14,8 @@ See the executable [seat model](../examples/seat/model.py). The CLI loads a trus
 | `inputs` | Additional source and data paths relative to the study. List imported helper modules and model inputs. The runner fingerprints the study, declared inputs and package files and checks them again at completion. |
 | `surfaces` | Optional tuple of `ProtectedSurface` groups. Freeze reference points, outward normals and tolerances before editing. |
 | `rotations` | Optional tuple of `RotationClearance` checks between moving and fixed parts. Each uses a degree control for its absolute end angle. |
+| `sections` | Optional tuple of [Section](sections.md) checks. Bound a depth, one intact wall or the difference between two measurements. Check an empty path with a clear ray. |
+| `traces` | Optional tuple of [SectionTrace](sections.md) checks on exterior profiles. Report the worst turn in a fixed window, overall turn and reverse displacement. |
 
 The [redesign guide](redesign.md) explains how to build the profile and select surface, end-wall and motion checks. The [roller example](../examples/guide/guide_study.py) supplies a full study.
 
@@ -30,7 +32,7 @@ Use drawing formulas where available. For a calibrated edge, trace small control
 ## Read the evidence
 
 - `plan.json` records parameters, cases, probes, fit limits, environment and file hashes. `report.json` contains per-case results and the plan digest. Open each case folder for STEP, native and exchanged volume, maximum edge or vertex tolerance, sections, pair overlap and signed gaps. Construction errors keep a traceback.
-- `run` returns 1 for a failed declared check or changed inputs. Missing interfaces, surfaces or rotations produce an unassessed stage. An executable run never grants release.
+- `run` returns 1 for a failed declared check or changed inputs. Missing interfaces, surfaces, rotations, sections or traces produce an unassessed stage. An executable run never grants release.
 - Millimetre-only results retain `delta_mm` and `values_mm`. Studies with degree controls use `delta`, `values` and a `units` map instead. All reported probe distances and coordinates stay in mm.
 - `replay PARENT CANDIDATE` reads the two runs, checks their integrity, then measures both nominal STEP sets against the candidate's nominal requirements. No builder code runs. Occurrence names must match. Check the failed names, rotation margins and `protected_samples_unchanged`. Exit code 1 means the candidate failed a nominal requirement. An earlier design may fail the revised order. Review each run separately for off-nominal results and any changes to the requirements.
 - `compare` checks archived plan and STEP hashes, case coverage and exact agreement on controls. It lists repairs, lost passes, failures and unassessed checks by stage, including the nominal case. Changes to engine or environment are flagged. Inspect those before attributing improvements. It cannot verify that a code change preserved all unspecified geometry.

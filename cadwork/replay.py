@@ -5,7 +5,8 @@ from pathlib import Path
 from .compare import load
 from .geometry import reopen
 from .motion import RotationClearance
-from .runner import measure
+from .runner import DETAILS, STAGES, measure
+from .sections import Section, SectionRay, SectionTrace
 from .study import Dimension, Interface, Probe, RotationFrame, Study
 from .surfaces import ProtectedSurface, SurfaceSample
 
@@ -13,9 +14,16 @@ from .surfaces import ProtectedSurface, SurfaceSample
 def _contract(plan):
     """Read data only. Neither archive supplies executable Python to this check."""
 
-    def probe(item):
+    def framed(item):
         frame = item["frame"]
-        return Probe(**dict(item, frame=RotationFrame(**frame) if frame else None))
+        return dict(item, frame=RotationFrame(**frame) if frame else None)
+
+    def section(item):
+        data = framed(item)
+        for key in ("first", "second"):
+            if data[key] is not None:
+                data[key] = SectionRay(**data[key])
+        return Section(**data)
 
     def patch(item):
         samples = tuple(
@@ -30,10 +38,12 @@ def _contract(plan):
     study = Study(
         dimensions={k: Dimension(**v) for k, v in plan["dimensions"].items()},
         cases={k: d for k, d in plan["cases"].items() if k != "nominal"},
-        probes=tuple(map(probe, plan["probes"])),
+        probes=tuple(Probe(**framed(g)) for g in plan["probes"]),
         interfaces=tuple(Interface(**f) for f in plan["interfaces"]),
         surfaces=tuple(map(patch, plan["surfaces"])),
         rotations=tuple(RotationClearance(**r) for r in plan["rotations"]),
+        sections=tuple(map(section, plan["sections"])),
+        traces=tuple(SectionTrace(**framed(t)) for t in plan["traces"]),
         build=no_build,
     )
     study.validate()
@@ -57,18 +67,15 @@ def replay_nominal(parent, candidate):
         }
         result = measure(study, bodies, {}, values)
         # Report failed names and motion margins without dumping every witness.
-        details = ("measurements", "interfaces", "surface_checks", "rotation_checks")
         failed = [
             name
-            for key in details
+            for key in DETAILS
             for name, r in result[key].items()
             if not r["passed"]
         ]
         return dict(
             failed=failed,
-            stages={
-                key: result[key] for key in ("dimensions", "fit", "surfaces", "motion")
-            },
+            stages={key: result[key] for key in STAGES if key != "regeneration"},
             rotations={
                 name: {k: v for k, v in d.items() if k != "samples"}
                 for name, d in result["rotation_checks"].items()

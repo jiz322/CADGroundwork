@@ -101,6 +101,10 @@ cadbrief inspect runs/fixed/nominal/plate.step runs/plate-review
 
 Open `runs/broken/web_down/result.json`. A 0.2 mm gap accompanies zero overlap. The repaired version has zero gap and zero overlap. Every run writes to a new directory so earlier failures stay available. Use fresh output names when repeating these commands.
 
+## Check thin walls and leftover steps
+
+The [guide block example](docs/sections.md) rebuilds at three settings with the right base dimensions. One version leaves a thin roof, a blocked passage, mismatched tops and a lip between the probes. Run the section and profile checks to see all four failures on the exported STEP files. For a part without a study, `inspect` also lists planar patches worth reviewing in `lands.csv`.
+
 ## Work with an existing assembly
 
 The experimental [SOLIDWORKS adapter](docs/solidworks.md) scans a saved, active assembly on Windows. An engineer or agent can map a named parameter to existing dimensions and review which parts and instances would change. The public adapter is read-only. It cannot edit native CAD or infer intent automatically.

@@ -1,3 +1,8 @@
+# Unreleased
+
+- Inspect individual planar ends, strips and partial caps in `lands.csv`. The parallel ledge search remains unchanged.
+- Check [wall thickness, clear passages, relative depths and sampled profile turns](docs/sections.md) on STEP readback. Signed runs, comparisons and nominal replay include the optional `sections` and `traces` stages. Older archives without these checks remain unassessed for both.
+
 # CADBrief 0.2.0
 
 ## Editable geometry and preserved surfaces

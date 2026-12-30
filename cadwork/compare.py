@@ -19,7 +19,7 @@ def load(folder):
         dimension.setdefault("unit", "mm")
     for probe in plan["probes"]:
         probe.setdefault("frame", None)
-    for key in ("surfaces", "rotations"):
+    for key in ("surfaces", "rotations", "sections", "traces"):
         plan.setdefault(key, [])
     check_names(plan["cases"])
     rows = {}
@@ -34,7 +34,12 @@ def load(folder):
             raise ValueError(f"Unexpected, changed or repeated case {name}")
         if json.loads((folder / name / "result.json").read_bytes()) != row:
             raise ValueError(f"Case differs from register: {name}")
-        for stage, key in (("surfaces", "surfaces"), ("motion", "rotations")):
+        for stage, key in (
+            ("surfaces", "surfaces"),
+            ("motion", "rotations"),
+            ("sections", "sections"),
+            ("traces", "traces"),
+        ):
             if not plan[key]:
                 row.setdefault(stage, "unassessed")
             elif row["regeneration"] == "pass" and row.get(stage) not in (
@@ -42,6 +47,16 @@ def load(folder):
                 "fail",
             ):
                 raise ValueError(f"Missing {stage} verdict for {name}")
+            if (
+                plan[key]
+                and stage in ("sections", "traces")
+                and row["regeneration"] == "pass"
+            ):
+                data = row.get(stage[:-1] + "_checks", {})
+                if set(data) != {item["name"] for item in plan[key]} or (
+                    all(d["passed"] for d in data.values()) != (row[stage] == "pass")
+                ):
+                    raise ValueError(f"Inconsistent {stage} evidence for {name}")
         check_names(row["parts"])
         for key, part in row["parts"].items():
             if digest(folder / name / (key + ".step")) != part["sha256"]:
@@ -63,6 +78,8 @@ def compare(before, after):
         "cases",
         "surfaces",
         "rotations",
+        "sections",
+        "traces",
     ):
         if old[key] != new[key]:
             raise ValueError(f"Unmatched study {key}")

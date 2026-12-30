@@ -15,6 +15,69 @@ from OCP.collections import (
 
 
 HEADER = "part face_a face_b offset_mm min_area_mm2 links via connection x_mm y_mm z_mm".split()
+LAND_HEADER = (
+    "face reason area_mm2 width_index_mm arc_fraction straight_fraction "
+    "outer_edges neighbors centroid_x_mm centroid_y_mm centroid_z_mm"
+).split()
+
+
+def lands(shape, rows, faces):
+    """Find single planar patches, including caps left on inclined skin.
+
+    Only the outer wire contributes to the boundary fractions. A circular
+    hole through a rectangular plate should not turn its top into an arc cap.
+    These are review prompts, never an instruction to remove material.
+    """
+    from OCP.BRepTools import BRepTools
+    from .edges import as_face, shapes
+
+    face_map = shapes(shape, TopAbs_FACE)
+    edge_map = shapes(shape, TopAbs_EDGE)
+    by_edge = {r["edge"]: r for r in rows}
+    areas = {f[0]: f[2] for f in faces}
+    cylinders = {f[0] for f in faces if f[1] == "Cylinder"}
+    for i, kind, area, _, _, _, _, _, _, *center in faces:
+        if kind != "Plane":
+            continue
+        wire = BRepTools.OuterWire_s(as_face(face_map.FindKey(i)))
+        edges = shapes(wire, TopAbs_EDGE)
+        ids = [
+            edge_map.FindIndex(edges.FindKey(j)) for j in range(1, edges.Extent() + 1)
+        ]
+        lengths = defaultdict(float)
+        adjacent = set()
+        for edge in ids:
+            r = by_edge[edge]
+            lengths[r.get("curve")] += r.get("length_mm", 0)
+            adjacent.update(r[k] for k in ("face_a", "face_b") if k in r)
+        adjacent.discard(i)
+        perimeter = sum(lengths.values())
+        if not perimeter:
+            continue
+        arcs = (lengths["Circle"] + lengths["Ellipse"]) / perimeter
+        lines = lengths["Line"] / perimeter
+        width = 2 * area / perimeter
+        tags = []
+        if arcs >= 0.25 and lines >= 0.15:
+            tags.append("arc_and_line")
+        if lines >= 0.5 and perimeter >= 24 * width:
+            tags.append("strip")
+        if lines >= 0.5 and any(areas.get(j, 0) >= 8 * area for j in adjacent):
+            tags.append("small_end")
+        if lines >= 0.5 and len(adjacent & cylinders) >= 3:
+            tags.append("rounded_end")
+        if tags:
+            yield [
+                i,
+                " ".join(tags),
+                area,
+                width,
+                arcs,
+                lines,
+                " ".join(map(str, ids)),
+                " ".join(map(str, sorted(adjacent))),
+                *center,
+            ]
 
 
 def flag(shape, name, minimum=0.025, maximum=2.0, area=8.0, depth=4):

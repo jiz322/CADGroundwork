@@ -8,6 +8,7 @@ Read the brief and inspect the supplied files before drawing. Preserve originals
 - Locate the origin and axes, fixed surfaces and driven dimensions. Identify every occurrence of each edited master.
 - Ask about missing constraints that would change the design. A blank field gives no permission to invent a critical clearance, load, material or tolerance.
 - Choose a simple construction and state one case that would disprove it. Preserve the acceptance criteria when a build fails.
+- Register each marked view to a part, side and coordinate. Record the intended job, nearest mate and a section that could contradict your interpretation. Include opposite faces, repeated hardware and both sides of the joint. Keep earlier missed features as negative controls.
 
 ## 2. Draw or edit
 
@@ -16,6 +17,10 @@ For new geometry, write an editable parametric model in model.py. Build sketches
 For an existing SOLIDWORKS assembly, use a trusted copy. Read the active assembly with `cadbrief solidworks scan`. Review the configuration, drivers, shared occurrences, unresolved references and mates. Use `cadbrief solidworks plan` for a proposal only. Leave editable native files unchanged unless the owner explicitly requests a separate editing operation.
 
 ## 3. Test the requested behaviour
+
+Inspect the unrounded shape and the final STEP. Review the `lands.csv`, `ledges.csv` and edge records in each changed area. Assign each flat, notch and abrupt transition a function backed by a mate or load, a proposed change, or an open question. Compare the same views on the parent. Follow up on flags even when the total edge count improves.
+
+Use `Section` to check both walls around a pocket and an `Interface` to check the installed seat. Check a visible opening through its full length. Compare paired exterior depths from a common datum and hold absolute dimensions separately. Use `SectionTrace` across ends and flanks with offset heights and a finer repeat. Verify the worst location on a physical section. A passing sample cannot clear an unmeasured region.
 
 For a Python study, define a module-level `study` with `cadwork.Study`. Give every input a bounded dimension in mm or degrees and a probe that sees its effect. Include a fixed probe and relevant interfaces. Declare model.py, reference data and other dependencies in `inputs`.
 

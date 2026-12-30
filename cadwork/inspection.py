@@ -3,7 +3,7 @@
 import csv
 from .edges import scan_solid
 from .geometry import digest, reopen
-from .ledges import flag, HEADER
+from .ledges import flag, HEADER, lands, LAND_HEADER
 from .runner import write
 from .transitions import describe
 
@@ -15,10 +15,12 @@ def inspect(path, out):
     rows = list(scan_solid(q))
     totals, faces, corners = describe(q, rows)
     steps = list(flag(q, path.stem))
+    patches = list(lands(q, rows, faces))
     headers = sorted(set().union(*(r.keys() for r in rows)))
     tables = {
         "edges": (headers, ([r.get(k, "") for k in headers] for r in rows)),
         "ledges": (HEADER, steps),
+        "lands": (LAND_HEADER, patches),
         "faces": (
             "face surface area_mm2 width_index_mm analytic_radius_mm tangent_edges crease_edges paired_ids flags x y z".split(),
             faces,
@@ -36,6 +38,7 @@ def inspect(path, out):
         step_sha256=sha,
         edges=len(rows),
         candidate_ledges=len(steps),
+        candidate_lands=len(patches),
         transitions=totals,
         release="hold",
     )
@@ -45,6 +48,8 @@ def inspect(path, out):
         "edges,",
         len(steps),
         "potential ledges,",
+        len(patches),
+        "planar patches to review,",
         totals["unresolved"],
         "unresolved edges",
     )
