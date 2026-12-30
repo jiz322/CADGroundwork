@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cadbrief"
 version = "0.2.0"
-description = "Build editable CAD from a design brief and check fit, motion and protected surfaces after STEP exchange"
+description = "CADGroundwork gives AI agents a Python framework for building, revising, and testing parametric CAD across design iterations."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -21,10 +21,11 @@ dependencies = [
 solidworks = ["pywin32>=306; sys_platform == 'win32'"]
 
 [project.urls]
-Repository = "https://github.com/jiz322/cadbrief"
-Issues = "https://github.com/jiz322/cadbrief/issues"
+Repository = "https://github.com/jiz322/CADGroundwork"
+Issues = "https://github.com/jiz322/CADGroundwork/issues"
 
 [project.scripts]
+cadgroundwork = "cadwork.__main__:main"
 cadbrief = "cadwork.__main__:main"
 
 [tool.setuptools]

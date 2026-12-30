@@ -1,23 +1,29 @@
-# CADBrief
+# CADGroundwork
 
-**An open-source workflow for AI agents to edit mechanical CAD while preserving the designer’s intent.**
+**Laying the foundation for AI agents to work on mechanical designs across iterations.**
+
+CADGroundwork is an open-source Python framework that keeps the designer’s brief, an editable parametric CAD model, and executable checks in one codebase. The next agent can see what to change, what must stay fixed, and how to test the result.
+
+[Try the roller guide](#try-the-roller-guide) · [Start a design](#start-a-design) · [Python API](docs/studies.md) · [Surface and motion checks](docs/redesign.md) · [Release notes](CHANGELOG.md)
+
+## What changes on the second iteration?
 
 > Give this roller more travel. Keep the mounting holes where they are and preserve the rounded shoulders.
 
-A square cover can fit, move freely and still lose the feature the designer cares about. CADBrief 0.2 makes that failure measurable. An agent can turn a request into an editable model, rebuild it across a range of settings and check the resulting STEP files against the drawing.
+The [original brief](examples/guide/BRIEF.md) calls for 32° of travel and 1.5 mm of clearance. The [revision](examples/guide/revision.py) increases travel to 51.5° and clearance to 1.7 mm. Only the inputs change. Both versions use the same [parametric model](examples/guide/guide_model.py), [checks](examples/guide/guide_study.py), and [48 reference points and normals](examples/guide/shoulders.json) on the rounded shoulders.
 
 ![An underside groove extends from 32 to 51.5 degrees between fixed mounting holes. Both sections clear the roller, but only one retains the R5 and R1.25 blends.](docs/roller-guide.svg)
 
-[Try the guide](#try-the-roller-guide) · [Start a design](#start-a-design) · [Python API](docs/studies.md) · [Surface and motion checks](docs/redesign.md) · [Release notes](CHANGELOG.md)
+At 51.5°, the roller strikes the original cover. The revised channel clears it. A [square-edged cover](examples/guide/squared.py) shows why the model needs independent checks. It passes all nine fit and motion tests for the original brief, yet fails every shoulder check.
 
 | Intent | Construction | Evidence after STEP exchange |
 |---|---|---|
 | Increase travel | Drive a round-ended channel with the requested angle and gap. | Measure the end wall in a rotating frame and check clearance over the sweep. |
 | Preserve the shoulders | Cut the underside of the original curved blank. | Compare 48 points and outward normals with the approved profile. |
 | Keep the mounting holes | Hold centres, bores and seats fixed. | Probe both recesses and their seat depths. |
-| Change the order | Reuse the builder with new inputs. | Replay the new nominal requirements against both exports. |
+| Review the revision | Reuse the model with new inputs. | Test both exports against the revised requirements. |
 
-Bring a coding agent that can read project files and run Python. CADBrief runs locally without a hosted model or API key. The designer selects the requirements and decides whether the result belongs on the product.
+Use any coding agent that can read project files and run Python. CADGroundwork itself runs locally without a hosted model or API key. The designer sets the requirements and reviews the results.
 
 ## Try the roller guide
 
@@ -25,24 +31,24 @@ From a clone of the repository, use Python 3.11 in a virtual environment. These 
 
 ```sh
 python -m pip install .
-cadbrief --version
-cadbrief run examples/guide/study.py runs/guide
-cadbrief run examples/guide/revision.py runs/longer
-cadbrief replay runs/guide runs/longer
+cadgroundwork --version
+cadgroundwork run examples/guide/study.py runs/guide
+cadgroundwork run examples/guide/revision.py runs/longer
+cadgroundwork replay runs/guide runs/longer
 ```
 
-[The first order](examples/guide/BRIEF.md) requests 32° of travel and 1.5 mm clearance. [The next order](examples/guide/revision.py) requests 51.5° and 1.7 mm. Both exercise nine combinations with the same builder. Open `runs/longer/nominal/cover.step` and `roller.step` together. The groove is on the underside.
+Each run tests nine combinations of travel and clearance. Open `runs/longer/nominal/cover.step` and `roller.step` together to see the groove on the underside.
 
-`replay` checks each nominal design against the later request. The first cover interferes at 51.5°. The new channel clears the roller while keeping the same approved samples. See the [handoff measurements and limits](examples/guide/HANDOFF.md).
+`replay` checks both nominal STEP exports against the revised brief. The [handoff](examples/guide/HANDOFF.md) records the measurements, failed attempts, and questions that still need human review.
 
 To see why a separate surface check matters, run the following command on its own. **Exit code 1 is expected.**
 
 ```sh
-cadbrief run examples/guide/squared.py runs/square
+cadgroundwork run examples/guide/squared.py runs/square
 ```
 
 ```sh
-cadbrief compare runs/square runs/guide
+cadgroundwork compare runs/square runs/guide
 ```
 
 | First-order cases | Square control | Rounded cover |
@@ -51,14 +57,16 @@ cadbrief compare runs/square runs/guide
 | Motion clearance | 9/9 | 9/9 |
 | Protected shoulders | 0/9 | 9/9 |
 
-`compare` requires identical checks and cases. `replay` handles a changed order. Both leave hardware release on hold. Use a fresh directory for each run.
+`compare` requires identical checks and cases. Use `replay` when the requirements change. Both leave hardware release on hold. Use a fresh directory for each run.
+
+If you used CADBrief, the Python distribution is still `cadbrief` and the imports remain `cadwork`. After installation, `cadgroundwork` and `cadbrief` run the same commands.
 
 ## Edit a curved profile
 
 The [fairing](examples/fairing/study.py) turns a rise in millimetres into an asymmetric conic blend. Change the middle of the curve while holding its ends and tangent directions. [See the construction and its limits](docs/redesign.md#edit-a-blend).
 
 ```sh
-cadbrief run examples/fairing/study.py runs/fairing
+cadgroundwork run examples/fairing/study.py runs/fairing
 ```
 
 ## Start a design
@@ -66,7 +74,7 @@ cadbrief run examples/fairing/study.py runs/fairing
 After installation, create a project with a brief and agent instructions.
 
 ```sh
-cadbrief init local/bracket --goal "Make this bracket lighter while keeping the motor pilot and both mounting faces fixed."
+cadgroundwork init local/bracket --goal "Make this bracket lighter while keeping the motor pilot and both mounting faces fixed."
 ```
 
 Open the new folder with your agent. Fill in [BRIEF.md](cadwork/templates/BRIEF.md) with the reference geometry, dimensions, constraints and unknowns. The generated [AGENTS.md](cadwork/templates/AGENTS.md) describes how to draw, check and report the design. If your agent needs a prompt, try this one.
@@ -82,15 +90,15 @@ You can also start a brief from a checkout with just Python using `python -m cad
 The [worked brief](examples/seat/BRIEF.md) asks for an adjustable plate and a fixed washer. The [first design](examples/seat/broken.py) moves the seat with the web. Run the first command separately. **Exit code 1 is expected** because six fit checks fail.
 
 ```sh
-cadbrief run examples/seat/broken.py runs/broken
+cadgroundwork run examples/seat/broken.py runs/broken
 ```
 
 The [repair](examples/seat/study.py) locates the seat from the washer datum. Replay all nine settings and compare.
 
 ```sh
-cadbrief run examples/seat/study.py runs/fixed
-cadbrief compare runs/broken runs/fixed
-cadbrief inspect runs/fixed/nominal/plate.step runs/plate-review
+cadgroundwork run examples/seat/study.py runs/fixed
+cadgroundwork compare runs/broken runs/fixed
+cadgroundwork inspect runs/fixed/nominal/plate.step runs/plate-review
 ```
 
 | Measured across nine settings | First design | Repair |

@@ -28,7 +28,7 @@ shoulder = ProtectedSurface.capture(
 )
 ~~~
 
-For an existing single-solid STEP part, use the imported build123d shape as the reference. Store the resulting point and outward unit normal pairs with the drawing. Review and freeze them before editing. For the public example, run the following after installing CADBrief.
+For an existing single-solid STEP part, use the imported build123d shape as the reference. Store the resulting point and outward unit normal pairs with the drawing. Review and freeze them before editing. For the public example, run the following after installing CADGroundwork.
 
 ~~~sh
 python examples/guide/capture.py proposed-shoulders.json
@@ -36,7 +36,7 @@ python examples/guide/capture.py proposed-shoulders.json
 
 The capture script writes only to a new file. The [study](../examples/guide/guide_study.py) reads its approved [48 pairs](../examples/guide/shoulders.json) from a separate file in the source tree. It does not resample the candidate to define its own target. Use those pairs to build a tuple of `SurfaceSample(point, normal)` values, then supply `surfaces=(shoulder,)` to the study. The runner stores every target in the plan and detects changes when comparing two runs.
 
-After reading each STEP solid, CADBrief searches along the stored normal in both directions, up to the greater of 0.05 mm and twice the specified position tolerance. A single interior crossing is required. The signed displacement is positive outward. The angle compares oriented normals, so a reversed surface fails. A missing, ambiguous or tangent crossing fails the sample. Inspect `surface_checks` in each result for coordinates and worst witnesses. Maxima cover measured points only. An empty set of measured points has null maxima.
+After reading each STEP solid, CADGroundwork searches along the stored normal in both directions, up to the greater of 0.05 mm and twice the specified position tolerance. A single interior crossing is required. The signed displacement is positive outward. The angle compares oriented normals, so a reversed surface fails. A missing, ambiguous or tangent crossing fails the sample. Inspect `surface_checks` in each result for coordinates and worst witnesses. Maxima cover measured points only. An empty set of measured points has null maxima.
 
 These samples can miss edits elsewhere, including between two rays. Inspect representative sections and reflections. Use independent wall and volume checks for material loss. The drawing may also require curvature continuity, fatigue strength or visual acceptance, which point and normal agreement cannot establish.
 

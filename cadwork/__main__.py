@@ -32,7 +32,7 @@ def start_project(folder, goal=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--version", action="version", version=f"CADBrief {__version__}"
+        "--version", action="version", version=f"CADGroundwork {__version__}"
     )
     actions = parser.add_subparsers(dest="action", required=True)
     create = actions.add_parser(

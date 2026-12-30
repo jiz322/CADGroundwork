@@ -1,4 +1,4 @@
-# Contributing to CADBrief
+# Contributing to CADGroundwork
 
 A useful contribution starts with a small design request an agent can get wrong. Describe the failure in mechanical terms, show how a reviewer could measure it and make the example reproducible without your own CAD files.
 

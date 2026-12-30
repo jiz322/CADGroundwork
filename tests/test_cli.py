@@ -54,7 +54,7 @@ class EntryPoints(unittest.TestCase):
         ]["version"]
         output = self.cli("--version")
         self.assertEqual(output.returncode, 0, output.stderr)
-        self.assertEqual(output.stdout.strip(), f"CADBrief {version}")
+        self.assertEqual(output.stdout.strip(), f"CADGroundwork {version}")
 
     def test_offline_plan(self):
         command = (

@@ -20,7 +20,7 @@ The [synthetic scan](../examples/solidworks/scan.json) contains invented names, 
 3. Substitute the active assembly path and choose a fresh output file.
 
 ```powershell
-cadbrief solidworks scan local/frame/frame.sldasm runs/frame/scan.json
+cadgroundwork solidworks scan local/frame/frame.sldasm runs/frame/scan.json
 ```
 
 The adapter connects to a running instance. If more than one is available, select the correct process with `--pid NUMBER`. It checks the active document path. It never opens, resolves, changes configurations, rebuilds or saves CAD. The scan file can reveal design information, including filenames, sizes, component names and diagnostics. Keep real scans and controls private.

@@ -1,4 +1,4 @@
-# Working in CADBrief
+# Working in CADGroundwork
 
 Read README.md and docs/engineering.md. For a new design, start from the human's brief and follow cadwork/templates/AGENTS.md. Use a separate folder under local/ for real projects. Keep the reusable package and tests free of private project names, dimensions, file paths and vendor geometry.
 
