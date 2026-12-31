@@ -1,8 +1,11 @@
-# Unreleased
+# CADGroundwork 0.3.0
+
+## Mechanical design across iterations
 
 - CADBrief is now [CADGroundwork](https://github.com/jiz322/CADGroundwork). The new `cadgroundwork` command and the existing `cadbrief` command share one entry point. The Python distribution remains `cadbrief` and imports remain under `cadwork`.
 - Inspect individual planar ends, strips and partial caps in `lands.csv`. The parallel ledge search remains unchanged.
-- Check [wall thickness, clear passages, relative depths and sampled profile turns](docs/sections.md) on STEP readback. Signed runs, comparisons and nominal replay include the optional `sections` and `traces` stages. Older archives without these checks remain unassessed for both.
+- Check [wall thickness, clear passages, relative depths and sampled profile turns](docs/sections.md) on STEP readback. The [guide blocks](examples/sections/fixture.py) show a blocked passage, a thin roof, uneven tops and a lip that the original height probes miss.
+- Use `Section`, `SectionRay` and `SectionTrace` in a study. Runs, comparisons and nominal replay include the optional `sections` and `traces` stages. Readers of the stage summary should accept both new keys. Older archives without these checks remain unassessed for both.
 
 # CADBrief 0.2.0
 

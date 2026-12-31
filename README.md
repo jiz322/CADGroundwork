@@ -27,7 +27,7 @@ Use any coding agent that can read project files and run Python. CADGroundwork i
 
 ## Try the roller guide
 
-From a clone of the repository, use Python 3.11 in a virtual environment. These examples need no SOLIDWORKS installation.
+The [v0.3.0 release](https://github.com/jiz322/CADGroundwork/releases/tag/v0.3.0) includes worked examples you can open in a STEP viewer. To rebuild them, use the source archive or a clone of this repository and a Python 3.11 virtual environment. These examples need no SOLIDWORKS installation.
 
 ```sh
 python -m pip install .
