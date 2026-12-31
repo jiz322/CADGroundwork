@@ -1,3 +1,12 @@
+# CADGroundwork 0.4.0
+
+## Start a design in chat
+
+- Open a source checkout in a coding agent that follows AGENTS.md and say [“Start a new project.”](README.md#start-a-design) The agent helps write the brief and selects the new project. No terminal work is required from the designer.
+- Start from a description or bring CAD, drawings and images. Selected files are copied into `reference/` and indexed for planning. Native model editing and automatic recovery of feature history remain outside the scope of setup.
+- The optional `cadgroundwork start` helper creates a private project under `local/` and updates the workspace selection. Existing `init` and `cadbrief` commands remain available.
+- Ask an agent to [plan the next iteration](README.md#plan-the-next-iteration). New projects include planning instructions and a feedback folder. The offline `cadgroundwork plan [PROJECT]` command locates the current handoff, review and grouped feedback without starting a build.
+
 # CADGroundwork 0.3.0
 
 ## Mechanical design across iterations

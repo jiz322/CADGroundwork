@@ -1,10 +1,33 @@
 # CADGroundwork
 
-**Laying the foundation for AI agents to work on mechanical designs across iterations.**
+**Start with an idea or an existing part. Keep the reasoning behind each revision.**
 
 CADGroundwork is an open-source Python framework that keeps the designer’s brief, an editable parametric CAD model, and executable checks in one codebase. The next agent can see what to change, what must stay fixed, and how to test the result.
 
-[Try the roller guide](#try-the-roller-guide) · [Start a design](#start-a-design) · [Python API](docs/studies.md) · [Surface and motion checks](docs/redesign.md) · [Release notes](CHANGELOG.md)
+[Start a design](#start-a-design) · [Plan the next iteration](#plan-the-next-iteration) · [Try the roller guide](#try-the-roller-guide) · [Python API](docs/studies.md) · [Release notes](CHANGELOG.md)
+
+## Start a design
+
+1. [Download the source folder](https://github.com/jiz322/CADGroundwork/releases/download/v0.4.0/CADGroundwork-0.4.0-source.zip) and unzip it, or use a clone. Open the **CADGroundwork folder** in Codex or another coding agent that reads [AGENTS.md](AGENTS.md) and can edit local files.
+2. If you have CAD, put copies in [incoming/](incoming/) with assembly subfolders intact, attach them in chat or point the agent to their location. For a new design, skip this step.
+3. Say **“Start a new project.”**
+
+The agent creates and selects a fresh folder under `local/`, asks what the design should do and writes the brief for you. No terminal commands, CAD installation or form filling are needed for setup or planning.
+
+| Starting point | What you might tell the agent when it asks |
+|---|---|
+| An idea | “Design a sensor bracket with 20 mm of vertical travel. The two mounting holes must stay 40 mm apart.” |
+| An existing assembly | “Make the plate thinner. Keep the washer in its installed position and fully supported.” |
+
+The agent keeps the original files in place and copies selected CAD, drawings and images into the project's `reference/` folder. It records known constraints and flags missing information. Copying a native assembly does not establish that its dependencies are complete. A STEP file alone cannot recover the original feature history. Read the [project guide](docs/projects.md) for supported inputs, privacy and how to switch projects.
+
+## Plan the next iteration
+
+In the same workspace, say **“Plan the next iteration.”**
+
+The agent reads the brief, reference inventory, prior decisions and latest feedback. It proposes changes, risks and a test for each request in chat, then waits for approval. The first plan is 001. Review it before asking the agent to build anything. Geometry checks require the [Python CAD dependencies](#try-the-roller-guide).
+
+After a build, leave notes or marked views in the completed round's `final/Feedback/` folder. Pair a screenshot and its note by name, for example `2-seat.png` and `2-seat.txt`. Ask the same question to plan the following round.
 
 ## What changes on the second iteration?
 
@@ -68,20 +91,6 @@ The [fairing](examples/fairing/study.py) turns a rise in millimetres into an asy
 ```sh
 cadgroundwork run examples/fairing/study.py runs/fairing
 ```
-
-## Start a design
-
-After installation, create a project with a brief and agent instructions.
-
-```sh
-cadgroundwork init local/bracket --goal "Make this bracket lighter while keeping the motor pilot and both mounting faces fixed."
-```
-
-Open the new folder with your agent. Fill in [BRIEF.md](cadwork/templates/BRIEF.md) with the reference geometry, dimensions, constraints and unknowns. The generated [AGENTS.md](cadwork/templates/AGENTS.md) describes how to draw, check and report the design. If your agent needs a prompt, try this one.
-
-> Read BRIEF.md and AGENTS.md. Identify what should move and what must stay fixed. Flag anything missing that would change the design. Build the parametric model, test the requested changes and show me the worst failure. Keep my original files. Return the editable source, STEP files and a requirement-by-requirement review.
-
-You can also start a brief from a checkout with just Python using `python -m cadwork init local/bracket`. Install the CAD dependencies before building solids.
 
 ## Try the washer example
 

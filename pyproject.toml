@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cadbrief"
-version = "0.3.0"
+version = "0.4.0"
 description = "CADGroundwork gives AI agents a Python framework for building, revising, and testing parametric CAD across design iterations."
 readme = "README.md"
 license = "Apache-2.0"

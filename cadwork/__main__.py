@@ -1,32 +1,11 @@
-"""Start a design brief, plan an assembly edit, or test a CAD model."""
+"""Start a design, prepare an iteration plan, or test a CAD model."""
 
 import argparse
 import json
 from pathlib import Path
-from importlib.resources import files
 from . import __version__
 from . import solidworks
-
-
-def start_project(folder, goal=None):
-    templates = files("cadwork").joinpath("templates")
-    content = {
-        name: templates.joinpath(name).read_text(encoding="utf-8")
-        for name in ("BRIEF.md", "AGENTS.md")
-    }
-    if goal is not None:
-        if not goal.strip():
-            raise ValueError("Give the goal in one or more sentences")
-        content["BRIEF.md"] = content["BRIEF.md"].replace(
-            "[Describe the job this design must do.]", goal.strip(), 1
-        )
-    folder.mkdir(parents=True)
-    for name, text in content.items():
-        with (folder / name).open("x", encoding="utf-8") as stream:
-            stream.write(text)
-    print(
-        f"Edit {folder / 'BRIEF.md'} and ask your agent to follow {folder / 'AGENTS.md'}."
-    )
+from .projects import create_project, start_project
 
 
 def main():
@@ -35,11 +14,36 @@ def main():
         "--version", action="version", version=f"CADGroundwork {__version__}"
     )
     actions = parser.add_subparsers(dest="action", required=True)
+    start = actions.add_parser(
+        "start", help="create and select a new project under local/"
+    )
+    start.add_argument(
+        "name", nargs="?", help="folder name (default: next project-NNN)"
+    )
+    start.add_argument("--goal", help="the designer's request")
+    start.add_argument(
+        "--reference",
+        type=Path,
+        action="append",
+        default=[],
+        help="copy a CAD file, drawing or design folder (repeat for more inputs)",
+    )
     create = actions.add_parser(
         "init", help="start a human brief and agent instructions"
     )
     create.add_argument("folder", type=Path, help="new directory")
     create.add_argument("--goal", help="your design request in plain language")
+    plan = actions.add_parser(
+        "plan",
+        help="list the next iteration, evidence and feedback for your agent (read-only)",
+    )
+    plan.add_argument(
+        "project",
+        type=Path,
+        nargs="?",
+        default=Path.cwd(),
+        help="project or workspace (default: current directory)",
+    )
     sw = actions.add_parser(
         "solidworks", help="inspect an assembly or propose changes offline"
     )
@@ -62,11 +66,27 @@ def main():
     replay.add_argument("parent", type=Path)
     replay.add_argument("candidate", type=Path)
     args = parser.parse_args()
+    if args.action == "start":
+        try:
+            result = start_project(Path.cwd(), args.name, args.goal, args.reference)
+        except (OSError, ValueError) as exc:
+            start.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.action == "plan":
+        from .planning import planning_context
+
+        try:
+            print(json.dumps(planning_context(args.project), indent=2))
+        except (ValueError, OSError) as exc:
+            plan.error(str(exc))
+        return 0
     if args.action == "init":
         try:
-            start_project(args.folder, args.goal)
+            create_project(args.folder, args.goal)
         except (ValueError, OSError) as exc:
             parser.error(str(exc))
+        print(f'Open {args.folder} with your agent and ask "Plan the next iteration."')
         return 0
     if args.action == "solidworks":
         return solidworks.execute(sw, args)

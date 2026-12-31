@@ -4,6 +4,10 @@
 
 [Describe the job this design must do.]
 
+## Starting point
+
+Begin with the designer's description or sketch if there is no CAD. Otherwise list the files in `reference/` by relative path. Identify the starting model, fixed neighbours, drawing revision, units, configuration and missing dependencies. Record what still needs confirmation.
+
 ## What the part fits
 
 - Starting drawing, model, sketch or reference files

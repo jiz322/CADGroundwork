@@ -31,6 +31,9 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           cadgroundwork init sample --goal "Keep the mounting face fixed."
+          cadgroundwork plan sample
+          cadgroundwork start --goal "Keep the roller centred."
+          cadgroundwork plan
           cadbrief --version
       - name: Check the Windows adapter imports
         if: runner.os == 'Windows'

@@ -29,9 +29,12 @@ class EntryPoints(unittest.TestCase):
             self.assertEqual(started.returncode, 0, started.stderr)
             brief = folder / "BRIEF.md"
             self.assertIn(goal, brief.read_text(encoding="utf-8"))
-            self.assertIn(
-                "BRIEF.md", (folder / "AGENTS.md").read_text(encoding="utf-8")
-            )
+            guide = (folder / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("BRIEF.md", guide)
+            self.assertIn("Plan the next iteration", guide)
+            self.assertIn("cadgroundwork plan", guide)
+            self.assertTrue((folder / "Feedback").is_dir())
+            self.assertFalse((folder / "experiments").exists())
             brief.write_text("human edits", encoding="utf-8")
             self.assertEqual(self.cli("init", folder).returncode, 2)
             self.assertEqual(brief.read_text(encoding="utf-8"), "human edits")

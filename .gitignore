@@ -1,5 +1,7 @@
 # Private applications, generated geometry and local evidence
 /local/
+/incoming/*
+!/incoming/README.md
 /START_HERE.md
 /runs/
 /dist/
